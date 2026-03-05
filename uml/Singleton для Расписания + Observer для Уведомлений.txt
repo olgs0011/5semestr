@@ -1,0 +1,46 @@
+@startuml
+!theme plain
+
+interface Observer {
+  +update(notification: Notification): void
+}
+
+class User {
+  <<abstract>>
+  -id: String
+  -login: String
+}
+User ..|> Observer
+
+class Schedule {
+  -instance: Schedule
+  -lessons: Map<Date, List<Lesson>>
+  -observers: List<Observer>
+  +getInstance(): Schedule
+  +addLesson(lesson: Lesson): void
+  +removeLesson(lesson: Lesson): void
+  +getLessons(date: Date): List<Lesson>
+  +attach(observer: Observer): void
+  +detach(observer: Observer): void
+  +notifyObservers(notification: Notification): void
+}
+note right of Schedule: Singleton Pattern
+
+class NotificationService {
+  -subject: Subject
+  +createNotification(message: String, type: String): Notification
+  +sendNotification(notification: Notification): void
+}
+
+class Notification {
+  -message: String
+  -timestamp: Date
+  -type: String
+  -priority: String
+}
+
+Schedule --> NotificationService
+NotificationService --> Notification
+Schedule --> Observer
+
+@enduml

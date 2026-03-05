@@ -1,0 +1,62 @@
+@startuml
+!theme plain
+
+' Composite Pattern
+interface GroupComponent {
+  +getStudents(): List<Student>
+  +add(component: GroupComponent): void
+  +remove(component: GroupComponent): void
+}
+
+class Group {
+  -groupId: String
+  -components: List<GroupComponent>
+  +getStudents(): List<Student>
+  +add(component: GroupComponent): void
+  +remove(component: GroupComponent): void
+}
+note right of Group: Composite Pattern
+
+class StudentGroup {
+  -students: List<Student>
+  +getStudents(): List<Student>
+  +addStudent(student: Student): void
+  +removeStudent(student: Student): void
+}
+
+GroupComponent <|.. Group
+GroupComponent <|.. StudentGroup
+
+' Decorator Pattern
+class Grade {
+  -value: double
+  -maxValue: double
+  -type: String
+  +getValue(): double
+  +getDescription(): String
+}
+
+class GradeDecorator {
+  <<abstract>>
+  -decoratedGrade: Grade
+  +getValue(): double
+  +getDescription(): String
+}
+
+class WeightedGrade {
+  -weight: double
+  +getValue(): double
+  +getDescription(): String
+}
+
+class CommentedGrade {
+  -comment: String
+  +getDescription(): String
+}
+
+Grade <|-- GradeDecorator
+GradeDecorator <|-- WeightedGrade
+GradeDecorator <|-- CommentedGrade
+note right of GradeDecorator: Decorator Pattern
+
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+!theme plain
+
+' Template Method Pattern
+abstract class Report {
+  -title: String
+  -generatedDate: Date
+  #data: Map<String, Object>
+  +generateReport(): String
+  #fetchData(): void
+  #{abstract} formatData(): String
+  #addHeader(): String
+  #addFooter(): String
+}
+note right of Report: Template Method Pattern
+
+class PerformanceReport {
+  -student: Student
+  -course: Course
+  #fetchData(): void
+  #formatData(): String
+}
+
+class AttendanceReport {
+  -student: Student
+  -period: DateRange
+  #fetchData(): void
+  #formatData(): String
+}
+
+class CourseReport {
+  -course: Course
+  -includeStatistics: boolean
+  #fetchData(): void
+  #formatData(): String
+}
+
+Report <|-- PerformanceReport
+Report <|-- AttendanceReport
+Report <|-- CourseReport
+
+@enduml

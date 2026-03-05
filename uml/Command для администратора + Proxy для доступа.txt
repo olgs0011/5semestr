@@ -1,0 +1,61 @@
+@startuml
+!theme plain
+
+' Command Pattern
+interface Command {
+  +execute(): void
+  +undo(): void
+}
+
+class CreateUserCommand {
+  -userFactory: UserFactory
+  -userData: UserData
+  -createdUser: User
+  +execute(): void
+  +undo(): void
+}
+
+class DeleteUserCommand {
+  -user: User
+  -backupData: UserData
+  +execute(): void
+  +undo(): void
+}
+
+class CommandInvoker {
+  -commandHistory: List<Command>
+  +executeCommand(command: Command): void
+  +undoLastCommand(): void
+}
+
+Command <|.. CreateUserCommand
+Command <|.. DeleteUserCommand
+CommandInvoker --> Command
+note right of Command: Command Pattern
+
+' Proxy Pattern
+interface IGradebook {
+  +getGrades(student: Student): List<Grade>
+  +getAttendance(student: Student): Map<Lesson, Boolean>
+}
+
+class Gradebook {
+  -grades: Map<Student, List<Grade>>
+  -attendance: Map<Student, Map<Lesson, Boolean>>
+  +getGrades(student: Student): List<Grade>
+  +getAttendance(student: Student): Map<Lesson, Boolean>
+}
+
+class GradebookProxy {
+  -realGradebook: Gradebook
+  -currentUser: User
+  +getGrades(student: Student): List<Grade>
+  +getAttendance(student: Student): Map<Lesson, Boolean>
+  -checkAccess(student: Student): boolean
+}
+
+IGradebook <|.. Gradebook
+IGradebook <|.. GradebookProxy
+note right of GradebookProxy: Proxy Pattern
+
+@enduml

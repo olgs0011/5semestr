@@ -1,0 +1,44 @@
+@startuml
+!theme plain
+
+' Factory Method Pattern
+class UserFactory {
+  +createUser(role: String, data: UserData): User
+  +createStudent(data: UserData): Student
+  +createTeacher(data: UserData): Teacher
+  +createAdministrator(data: UserData): Administrator
+}
+note right of UserFactory: Factory Method Pattern
+
+' Strategy Pattern
+interface GradingStrategy {
+  +calculateFinalGrade(grades: List<Grade>): double
+}
+
+class AverageGradingStrategy {
+  +calculateFinalGrade(grades: List<Grade>): double
+}
+
+class MaxGradingStrategy {
+  +calculateFinalGrade(grades: List<Grade>): double
+}
+
+class WeightedGradingStrategy {
+  -weights: Map<String, Double>
+  +calculateFinalGrade(grades: List<Grade>): double
+  +setWeight(gradeType: String, weight: double): void
+}
+
+GradingStrategy <|.. AverageGradingStrategy
+GradingStrategy <|.. MaxGradingStrategy
+GradingStrategy <|.. WeightedGradingStrategy
+
+class Course {
+  -gradingStrategy: GradingStrategy
+  +setGradingStrategy(strategy: GradingStrategy): void
+  +calculateFinalGrade(student: Student): double
+}
+
+Course --> GradingStrategy
+
+@enduml

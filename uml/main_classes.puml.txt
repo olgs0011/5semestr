@@ -1,0 +1,101 @@
+@startuml
+!theme plain
+
+' Базовый класс Пользователь
+class User {
+  -id: String
+  -login: String
+  -password: String
+  -role: String
+  +login(): boolean
+  +logout(): void
+  +getProfile(): UserProfile
+  +update(notification: Notification): void
+}
+
+class Student {
+  -studentId: String
+  -enrolledCourses: List<Course>
+  -academicGroup: Group
+  +viewGrades(course: Course): List<Grade>
+  +viewSchedule(): Schedule
+  +enrollInCourse(course: Course): boolean
+}
+
+class Teacher {
+  -teacherId: String
+  -assignedCourses: List<Course>
+  +addGrade(student: Student, assessment: Assessment, value: double): void
+  +manageAttendance(student: Student, lesson: Lesson, attended: boolean): void
+  +createCourse(name: String): Course
+}
+
+class Administrator {
+  +createUser(userData: UserData): User
+  +deleteUser(user: User): boolean
+  +monitorSystem(): SystemStatus
+  +generateReports(): List<Report>
+}
+
+' Наследование
+User <|-- Student
+User <|-- Teacher
+User <|-- Administrator
+
+' Классы курсов и занятий
+class Course {
+  -courseId: String
+  -name: String
+  -description: String
+  -gradingStrategy: GradingStrategy
+  +setGradingStrategy(strategy: GradingStrategy): void
+  +calculateFinalGrade(student: Student): double
+}
+
+class Lesson {
+  -lessonId: String
+  -date: Date
+  -time: Time
+  -location: String
+  -topic: String
+}
+
+class Lecture {
+  -materials: List<String>
+}
+
+class LabWork {
+  -taskFile: String
+  -deadline: Date
+  -maxScore: double
+}
+
+Lesson <|-- Lecture
+Lesson <|-- LabWork
+
+' Группы и оценки
+class Group {
+  -groupId: String
+  -name: String
+  -subgroups: List<Group>
+  +addStudent(student: Student): void
+  +removeStudent(student: Student): void
+  +getStudents(): List<Student>
+}
+
+class Grade {
+  -value: double
+  -maxValue: double
+  -type: String
+  -date: Date
+}
+
+class Exam {
+  -examType: String
+  -duration: int
+  -minPassingScore: double
+}
+
+Lesson <|-- Exam
+
+@enduml

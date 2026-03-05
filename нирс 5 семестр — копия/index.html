@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskManager - Система контроля задач</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="login-container" id="loginPage">
+        <div class="login-form">
+            <div class="login-logo">
+                <i class="fas fa-tasks"></i> TaskManager
+            </div>
+            <div class="form-group">
+                <label for="username">Логин</label>
+                <input type="text" id="username" placeholder="Введите ваш логин" value="admin">
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" placeholder="Введите ваш пароль" value="admin123">
+            </div>
+            <button class="login-btn" id="loginBtn">Войти</button>
+            <div class="login-error" id="loginError">
+                Неверный логин или пароль. Попробуйте снова.
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="appContainer" style="display: none;">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-tasks"></i>
+                <span>TaskManager</span>
+            </div>
+            
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">ИР</div>
+                <div class="user-details">
+                    <div class="user-name" id="userName">Иван Р.</div>
+                    <div class="user-role" id="userRole">Руководитель</div>
+                </div>
+            </div>
+            
+            <ul class="menu">
+                <li class="menu-item active" id="mainMenu">
+                    <i class="fas fa-home"></i>
+                    <span>Главная</span>
+                </li>
+                <li class="menu-item" id="addTaskMenu">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Добавить задачу</span>
+                </li>
+                <li class="menu-item" id="analyticsMenu">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Аналитика</span>
+                </li>
+                <li class="menu-item" id="employeesMenu">
+                    <i class="fas fa-users"></i>
+                    <span>Сотрудники</span>
+                </li>
+                <li class="menu-item" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Выход</span>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="content-wrapper">
+                <div class="top-bar">
+                    <div class="page-title" id="pageTitle">Матрица Эйзенхауэра</div>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Поиск задач..." id="searchInput">
+                    </div>
+                </div>
+
+                <div class="content-area" id="contentArea">
+                    </div>
+
+                <div class="action-buttons" id="actionButtons">
+                    <button class="action-button btn-primary" id="addTaskBtn">
+                        <i class="fas fa-plus"></i> Добавить задачу
+                    </button>
+                    <button class="action-button btn-secondary" id="urgentTasksBtn">
+                        <i class="fas fa-fire"></i> Срочные задачи
+                    </button>
+                    <button class="action-button btn-secondary" id="importantTasksBtn">
+                        <i class="fas fa-star"></i> Важные задачи
+                    </button>
+                    <button class="action-button btn-secondary" id="completedTasksBtn">
+                        <i class="fas fa-check-circle"></i> Выполненные задачи
+                    </button>
+                    <button class="action-button btn-secondary" id="allTasksBtn">
+                        <i class="fas fa-list"></i> Все задачи
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal" id="addTaskModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Добавить новую задачу</div>
+                <div class="close-modal" data-modal="addTaskModal">&times;</div>
+            </div>
+            <div class="form-group">
+                <label for="taskTitle">Название задачи *</label>
+                <input type="text" id="taskTitle" placeholder="Введите название задачи">
+            </div>
+            <div class="form-group">
+                <label for="taskDescription">Описание задачи *</label>
+                <textarea id="taskDescription" placeholder="Введите описание задачи" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="taskDeadline">Срок выполнения *</label>
+                <input type="date" id="taskDeadline">
+            </div>
+            <div class="form-group">
+                <label for="taskImportance">Важность (1-10)</label>
+                <input type="number" id="taskImportance" min="1" max="10" value="5">
+            </div>
+            <div class="form-group">
+                <label for="taskComplexity">Сложность (1-10)</label>
+                <input type="number" id="taskComplexity" min="1" max="10" value="5">
+            </div>
+            <div class="form-group" id="assigneeGroup">
+                <label for="taskAssignee">Назначить сотруднику</label>
+                <select id="taskAssignee">
+                    </select>
+            </div>
+            <button class="login-btn" id="saveTaskBtn">Сохранить задачу</button>
+        </div>
+    </div>
+
+    <div class="modal" id="employeesModal" style="display: none;">
+        <div class="modal-content" style="max-width: 800px;">
+            
+            <div class="modal-header">
+                <div class="modal-title">Сотрудники</div>
+                <button class="action-button btn-primary" id="showAddEmployeeModalBtn" style="margin-left: auto; margin-right: 20px;">
+                    <i class="fas fa-plus"></i> Добавить
+                </button>
+                <div class="close-modal" data-modal="employeesModal">&times;</div>
+            </div>
+            <div class="employees-content">
+                <div class="employees-grid" id="employeesGrid">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="addEmployeeModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Добавить нового сотрудника</div>
+                <div class="close-modal" data-modal="addEmployeeModal">&times;</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="employeeName">Полное имя *</label>
+                <input type="text" id="employeeName" placeholder="Например, Алексей П.">
+            </div>
+            <div class="form-group">
+                <label for="employeeLogin">Логин *</label>
+                <input type="text" id="employeeLogin" placeholder="Например, alex">
+            </div>
+            <div class="form-group">
+                <label for="employeePassword">Пароль *</label>
+                <input type="password" id="employeePassword" placeholder="Минимум 8 символов">
+            </div>
+            <div class="form-group">
+                <label for="employeePosition">Должность *</label>
+                <input type="text" id="employeePosition" placeholder="Например, Senior разработчик">
+            </div>
+            <div class="form-group">
+                <label for="employeeRole">Роль в системе</label>
+                <select id="employeeRole">
+                    <option value="user" selected>User (Сотрудник)</option>
+                    <option value="manager">Manager (Менеджер)</option>
+                    <option value="admin">Admin (Администратор)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="employeeSkills">Навыки (через запятую)</label>
+                <input type="text" id="employeeSkills" placeholder="Например, JavaScript, React, Node.js">
+            </div>
+            
+            <button class="login-btn" id="saveEmployeeBtn">Сохранить сотрудника</button>
+            <div class="login-error" id="employeeError" style="display: none;">
+                Ошибка. Проверьте поля.
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
